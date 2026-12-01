@@ -8,7 +8,9 @@ from django.conf import settings
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncDate
 from django.http import StreamingHttpResponse
+from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
@@ -259,12 +261,68 @@ def opd_receipt_view(request, pk):
         from accounts.models import StaffMember
         doctor = StaffMember.objects.filter(clinic=visit.clinic, role='doctor').first()
 
+    from core.whatsapp import make_share_token, whatsapp_link, display_number
+    share_url = request.build_absolute_uri(
+        reverse('reception:public_opd_receipt', args=[make_share_token('opd_receipt', visit.pk)])
+    )
     return render(request, 'reception/opd_receipt.html', {
         'visit':   visit,
         'patient': visit.patient,
         'clinic':  visit.clinic,
         'doctor':  doctor,
+        'wa_url':  whatsapp_link(visit.patient.phone, _opd_receipt_whatsapp_text(visit, share_url)),
+        'wa_number': display_number(visit.patient.phone),
     })
+
+
+def _opd_receipt_whatsapp_text(visit, share_url):
+    clinic = visit.clinic
+    paid_on = (visit.fee_paid_at or visit.created_at)
+    paid_on = timezone.localtime(paid_on).strftime('%d %b %Y') if paid_on else ''
+    if visit.payment_mode == 'waived':
+        amount_line = 'Consultation fee: *Waived*'
+    else:
+        fee = visit.consultation_fee or 0
+        mode = visit.get_payment_mode_display() if visit.payment_mode else ''
+        amount_line = f'Amount paid: *₹{fee:,.0f}*' + (f' ({mode})' if mode else '')
+    lines = [
+        f'Dear {visit.patient.full_name},',
+        '',
+        f'Thank you for visiting *{clinic.name}*.',
+        f'OPD fee receipt: *{visit.fee_receipt_number}*',
+        amount_line + (f' on {paid_on}' if paid_on else ''),
+        '',
+        'View / download your receipt:',
+        share_url,
+        '',
+        f'— {clinic.name}',
+    ]
+    return '\n'.join(lines)
+
+
+def public_opd_receipt_view(request, token):
+    """Patient's WhatsApp link to their OPD fee receipt — no login, read-only."""
+    from core.whatsapp import read_share_token
+    from django.http import Http404
+    visit_id = read_share_token('opd_receipt', token)
+    if not visit_id:
+        raise Http404
+    try:
+        visit = Visit.objects.select_related('patient', 'clinic').get(id=visit_id)
+    except (Visit.DoesNotExist, ValueError, ValidationError):
+        raise Http404
+    if not visit.fee_receipt_number:
+        raise Http404
+    doctor = getattr(getattr(visit, 'prescription', None), 'doctor', None)
+    if not doctor:
+        from accounts.models import StaffMember
+        doctor = StaffMember.objects.filter(clinic=visit.clinic, role='doctor').first()
+    response = render(request, 'reception/opd_receipt.html', {
+        'visit': visit, 'patient': visit.patient, 'clinic': visit.clinic,
+        'doctor': doctor, 'is_public': True,
+    })
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
 
 
 @require_permission('can_register_patients')

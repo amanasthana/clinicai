@@ -12,6 +12,7 @@ urlpatterns = [
     path('visit/<uuid:pk>/', views.visit_detail_view, name='visit_detail'),
     path('visit/<uuid:pk>/collect-fee/', views.collect_fee_view, name='collect_fee'),
     path('visit/<uuid:pk>/opd-receipt/', views.opd_receipt_view, name='opd_receipt'),
+    path('share/receipt/<str:token>/', views.public_opd_receipt_view, name='public_opd_receipt'),
     path('analytics/', views.analytics_view, name='analytics'),
     # JSON APIs
     path('api/patient/search/', api.patient_search_api, name='patient_search'),

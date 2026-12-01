@@ -2,6 +2,7 @@
 {% block title %}Bill {{ bill.bill_number }} — {{ clinic.name }}{% endblock %}
 
 {% block extra_head %}
+{% if is_public %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
 /* ── Screen toolbar (hidden when printing) ───────────────────── */
@@ -88,6 +89,8 @@
   padding: 14px 18px; max-width: 680px; margin: 0 auto 16px;
   font-size: 13px; color: #166534; line-height: 1.6;
 }
+.wa-info-missing { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+.wa-info-missing a { color: #92400E; font-weight: 700; }
 
 /* ── Print styles ────────────────────────────────────────────── */
 @media print {
@@ -130,12 +133,13 @@
       <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Save as PDF
     </button>
-    {% if wa_url %}
-    <button class="tb-btn tb-wa" id="wa-btn" onclick="sendViaWhatsApp()">
+    {% if not is_public and wa_url %}
+    <a href="{{ wa_url }}" target="_blank" rel="noopener" class="tb-btn tb-wa" id="wa-send-btn">
       <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.532 5.857L0 24l6.309-1.505A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.79 9.79 0 01-5.002-1.37l-.36-.213-3.743.892.925-3.645-.233-.374A9.77 9.77 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182S21.818 6.58 21.818 12 17.42 21.818 12 21.818z"/></svg>
-      Send PDF via WhatsApp
-    </button>
+      Send on WhatsApp
+    </a>
     {% endif %}
+    {% if not is_public %}
     <a href="/pharmacy/" class="tb-btn tb-back">← Pharmacy</a>
     <a href="/pharmacy/return/{{ bill.pk }}/" class="tb-btn" style="background:#FEF3C7; color:#92400E; border:1px solid #FDE68A;"
        title="Patient returned some medicines? Use this to enter returned quantities and restore inventory.">
@@ -165,13 +169,22 @@
     }
     </script>
     <a href="/" class="tb-btn tb-back">Reception</a>
+    {% endif %}
   </div>
 
   <!-- ── WhatsApp instructions ── -->
+  {% if not is_public %}
   {% if wa_url %}
   <div class="wa-info no-print">
-    <strong>Paperless workflow:</strong> Click <em>Save as PDF</em> — the bill downloads to your device. Then click <em>Send PDF via WhatsApp</em> — WhatsApp opens to the patient's number. Attach the PDF from your Downloads and send. Done. ✓
+    <strong>Send on WhatsApp</strong> opens {{ patient.full_name }}'s chat (<strong style="white-space:nowrap;">{{ wa_number }}</strong>)
+    with the bill link already typed — just press <strong>Send</strong>.
   </div>
+  {% else %}
+  <div class="wa-info wa-info-missing no-print">
+    To send this bill on WhatsApp, add a valid 10-digit mobile number for {{ patient.full_name }}.
+    <a href="{% url 'reception:patient_edit' patient.id %}">Add mobile number →</a>
+  </div>
+  {% endif %}
   {% endif %}
 
   <!-- ── Bill card ── -->
@@ -352,27 +365,5 @@ async function savePdf() {
   finally { btn.disabled = false; btn.innerHTML = orig; }
 }
 
-{% if wa_url %}
-async function sendViaWhatsApp() {
-  const btn = document.getElementById('wa-btn');
-  const orig = btn.innerHTML;
-  btn.disabled = true;
-  btn.innerHTML = 'Generating PDF…';
-  try {
-    const card = document.getElementById('bill-card');
-    await html2pdf().set({
-      margin:      [5, 6, 5, 6],
-      filename:    'bill-{{ bill.bill_number }}-{{ patient.full_name|slugify }}.pdf',
-      image:       { type: 'jpeg', quality: 0.97 },
-      html2canvas: { scale: 2.5, useCORS: true, logging: false },
-      jsPDF:       { unit: 'mm', format: 'a5', orientation: 'portrait' },
-    }).from(card).save();
-    // After PDF downloads, open WhatsApp
-    setTimeout(() => window.open('{{ wa_url|escapejs }}', '_blank'), 600);
-  } catch(e) {
-    window.open('{{ wa_url|escapejs }}', '_blank');
-  } finally { btn.disabled = false; btn.innerHTML = orig; }
-}
-{% endif %}
 </script>
 {% endblock %}

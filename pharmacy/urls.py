@@ -19,6 +19,7 @@ urlpatterns = [
     path('dispense/<uuid:visit_id>/', views.dispense_view, name='dispense'),
     path('dispense/<uuid:visit_id>/confirm/', views.confirm_dispense_api, name='confirm_dispense'),
     path('bill/<int:bill_id>/', views.bill_view, name='bill'),
+    path('share/bill/<str:token>/', views.public_bill_view, name='public_bill'),
     path('api/alternatives/<int:item_id>/', views.alternatives_api, name='alternatives'),
     path('api/item-detail/', views.item_detail_api, name='item_detail'),
     path('walk-in/', views.walk_in_view, name='walk_in'),

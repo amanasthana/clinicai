@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OPD Receipt — {{ patient.full_name }} — {{ clinic.name }}</title>
+{% if is_public %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +51,15 @@ body {
 .tb-back   { background: transparent; color: #9CA3AF; border: 1px solid #374151; }
 .tb-back:hover { color: #fff; border-color: #9CA3AF; }
 .tb-spacer { flex: 1; }
+.wa-hint {
+  max-width: 560px; margin: 16px auto 0; padding: 10px 14px;
+  background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px;
+  font-size: 13px; color: #166534; line-height: 1.5;
+}
+.wa-hint-no { font-weight: 700; white-space: nowrap; }
+.wa-hint-missing { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+.wa-hint-missing a { color: #92400E; font-weight: 700; }
+@media (max-width: 600px) { .wa-hint { margin: 12px 16px 0; } }
 .tb-receipt-no {
   font-size: 12px;
   color: #6B7280;
@@ -265,7 +275,7 @@ body {
 @media print {
   /* @page size is set dynamically via #page-size-style */
   body { background: #fff; }
-  .receipt-toolbar { display: none !important; }
+  .receipt-toolbar, .wa-hint { display: none !important; }
   .receipt-page { padding: 0; }
   .receipt-card { box-shadow: none; border-radius: 0; max-width: 100%; }
 }
@@ -316,7 +326,7 @@ body {
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
       <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
     </svg>
-    Print
+    {% if is_public %}Print / Save PDF{% else %}Print{% endif %}
   </button>
   <select id="receipt-size-select" onchange="setReceiptSize(this.value)"
     style="padding:6px 10px; border:1px solid #374151; border-radius:8px; font-size:12px; font-weight:600; background:#1F2937; color:#F9FAFB; font-family:inherit; cursor:pointer;">
@@ -324,6 +334,13 @@ body {
     <option value="a5">A5</option>
     <option value="a4">A4</option>
   </select>
+  {% if not is_public %}
+  {% if wa_url %}
+  <a href="{{ wa_url }}" target="_blank" rel="noopener" class="tb-btn tb-wa" id="wa-send-btn">
+    <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.532 5.857L0 24l6.309-1.505A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.79 9.79 0 01-5.002-1.37l-.36-.213-3.743.892.925-3.645-.233-.374A9.77 9.77 0 012.182 12C2.182 6.58 6.58 2.182 12 2.182S21.818 6.58 21.818 12 17.42 21.818 12 21.818z"/></svg>
+    Send on WhatsApp
+  </a>
+  {% endif %}
   <a href="{% url 'reception:collect_fee' visit.id %}" class="tb-btn tb-fee">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
     Edit Fee
@@ -331,7 +348,26 @@ body {
   <span class="tb-spacer"></span>
   <span class="tb-receipt-no">{{ visit.fee_receipt_number }}</span>
   <a href="/" class="tb-btn tb-back">← Dashboard</a>
+  {% else %}
+  <span class="tb-spacer"></span>
+  <span class="tb-receipt-no">{{ visit.fee_receipt_number }}</span>
+  {% endif %}
 </div>
+
+{% if not is_public %}
+<!-- How WhatsApp sending works — one line, plain words -->
+{% if wa_url %}
+<div class="wa-hint">
+  <strong>Send on WhatsApp</strong> opens {{ patient.full_name }}'s chat (<span class="wa-hint-no">{{ wa_number }}</span>)
+  with the receipt link already typed — just press <strong>Send</strong>.
+</div>
+{% else %}
+<div class="wa-hint wa-hint-missing">
+  To send this receipt on WhatsApp, add a valid 10-digit mobile number for {{ patient.full_name }}.
+  <a href="{% url 'reception:patient_edit' patient.id %}">Add mobile number →</a>
+</div>
+{% endif %}
+{% endif %}
 
 <!-- Receipt page -->
 <div class="receipt-page">

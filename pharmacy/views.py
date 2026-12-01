@@ -802,9 +802,57 @@ def confirm_dispense_api(request, visit_id):
 @require_permission('can_dispense_bill')
 def bill_view(request, bill_id):
     """GET. Shows a printable bill/receipt."""
-    import urllib.parse
     clinic = _get_clinic(request)
     bill = get_object_or_404(PharmacyBill, pk=bill_id, clinic=clinic)
+    from core.whatsapp import make_share_token, whatsapp_link, display_number
+    from django.urls import reverse
+    share_url = request.build_absolute_uri(
+        reverse('pharmacy:public_bill', args=[make_share_token('pharmacy_bill', bill.pk)])
+    )
+    patient = bill.visit.patient
+    context = _bill_context(bill)
+    context.update({
+        'wa_url': whatsapp_link(patient.phone, _bill_whatsapp_text(bill, share_url)),
+        'wa_number': display_number(patient.phone),
+    })
+    return render(request, 'pharmacy/bill.html', context)
+
+
+def _bill_whatsapp_text(bill, share_url):
+    clinic = bill.clinic
+    lines = [
+        f'Dear {bill.visit.patient.full_name},',
+        '',
+        f'Your medicine bill from *{clinic.name}* is ready.',
+        f'Bill No: *{bill.bill_number}*',
+        f'Amount: *₹{bill.final_amount:,.2f}*',
+        '',
+        'View / download your bill:',
+        share_url,
+        '',
+        f'— {clinic.name}',
+    ]
+    return '\n'.join(lines)
+
+
+def public_bill_view(request, token):
+    """Patient's WhatsApp link to their medicine bill — no login, read-only."""
+    from core.whatsapp import read_share_token
+    from django.http import Http404
+    bill_id = read_share_token('pharmacy_bill', token)
+    if not bill_id or not bill_id.isdigit():
+        raise Http404
+    bill = get_object_or_404(PharmacyBill.objects.select_related('clinic', 'visit__patient'), pk=int(bill_id))
+    context = _bill_context(bill)
+    context['is_public'] = True
+    response = render(request, 'pharmacy/bill.html', context)
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
+def _bill_context(bill):
+    """Everything bill.html shows, shared by the staff page and the patient's link."""
+    clinic = bill.clinic
     raw_items = bill.visit.dispensed_items.select_related(
         'pharmacy_item', 'pharmacy_item__medicine', 'batch'
     ).order_by('pk')
@@ -832,18 +880,7 @@ def bill_view(request, bill_id):
     half_gst_percent = (bill.gst_percent / 2) if bill.gst_percent else decimal.Decimal('0')
     half_gst_amount = (bill.gst_amount / 2).quantize(decimal.Decimal('0.01')) if bill.gst_percent else decimal.Decimal('0')
 
-    # WhatsApp deeplink for patient (if phone available)
-    wa_url = ''
-    phone = bill.visit.patient.phone
-    if phone:
-        msg = (
-            f"Dear patient, your medicine bill from {clinic.name} is ready.\n"
-            f"Bill No: {bill.bill_number} | Total: Rs {bill.final_amount}\n"
-            f"Please save the PDF sent to you for your records."
-        )
-        wa_url = f"https://wa.me/91{phone}?text={urllib.parse.quote(msg)}"
-
-    return render(request, 'pharmacy/bill.html', {
+    return {
         'bill': bill,
         'visit': bill.visit,
         'patient': bill.visit.patient,
@@ -853,8 +890,7 @@ def bill_view(request, bill_id):
         'discount_amount': discount_amount,
         'half_gst_percent': half_gst_percent,
         'half_gst_amount': half_gst_amount,
-        'wa_url': wa_url,
-    })
+    }
 
 
 @require_permission('can_dispense_bill')
