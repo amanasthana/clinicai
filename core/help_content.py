@@ -94,7 +94,7 @@ Step 4 — Prescription (editable before saving):
 - Patient Summary (English): large text area for a plain-language summary to send to the patient via WhatsApp. Voice-enabled.
 - Patient Summary (Hindi): same summary in Hindi. Voice-enabled. Uses Devanagari font.
 - Follow-up in (days): number field.
-- Valid for (days): pill selector (5 / 7 / 10 / 14 / 30 days).
+- OPD fee valid for (days): pill selector (5 / 7 / 10 / 14 / 30 days); printed as "OPD fee valid for N days".
 - Save & Complete Visit: saves the prescription and marks the visit as done.
 - Regenerate: re-runs AI to generate a fresh prescription.
 

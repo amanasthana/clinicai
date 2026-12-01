@@ -461,6 +461,7 @@ def get_hindi_content(rx) -> dict:
 
 def build_hindi_print_context(rx) -> dict:
     """Everything the Hindi prescription card prints, as Devanagari strings."""
+    from .models import split_advice
     visit = rx.visit
     patient = visit.patient
     clinic = visit.clinic
@@ -487,6 +488,7 @@ def build_hindi_print_context(rx) -> dict:
         'vitals': vitals_hi(visit),
         'summary': summary,
         **{k: v for k, v in content.items() if k != 'patient_summary'},
+        'advice_points': split_advice(content.get('advice', '')),
     }
 
 

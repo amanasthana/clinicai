@@ -120,7 +120,13 @@
     {% if hindi.advice %}
     <div class="rx-advice-wrap">
       <div class="rx-advice-label">सलाह</div>
+      {% if hindi.advice_points|length > 1 %}
+      <div class="rx-advice-text rx-advice-list">
+        {% for p in hindi.advice_points %}<div class="rx-advice-point"><span class="rx-advice-dot">•</span><span>{{ p }}</span></div>{% endfor %}
+      </div>
+      {% else %}
       <div class="rx-advice-text">{{ hindi.advice }}</div>
+      {% endif %}
     </div>
     {% endif %}
 
@@ -148,6 +154,6 @@
   </div>
   {% endif %}
 
-  <div class="rx-branding">क्लिनिकएआई द्वारा तैयार &ensp;·&ensp; {{ rx.validity_days|default:30 }} दिनों के लिए मान्य</div>
+  <div class="rx-branding">क्लिनिकएआई द्वारा तैयार &ensp;·&ensp; ओपीडी शुल्क {{ rx.validity_days|default:30 }} दिनों के लिए मान्य</div>
 
 </div>

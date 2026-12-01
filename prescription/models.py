@@ -1,5 +1,22 @@
+import re
 import uuid
 from django.db import models
+
+
+_BULLET_RE = re.compile(r'^\s*(?:[-*\u2022\u25CF\u25E6]+|\d{1,2}[.)])\s*')
+
+
+def split_advice(text):
+    """
+    Split advice into points: one per non-empty line, with any typed bullet
+    ("-", "•", "1.", "2)") removed. Single-paragraph advice stays one point.
+    """
+    points = []
+    for line in (text or '').splitlines():
+        line = _BULLET_RE.sub('', line).strip()
+        if line:
+            points.append(line)
+    return points
 
 
 class Prescription(models.Model):
@@ -46,6 +63,11 @@ class Prescription(models.Model):
 
     def __str__(self):
         return f"Rx — {self.visit.patient.full_name} ({self.created_at.date()})"
+
+    @property
+    def advice_points(self):
+        """Advice as separate points (one per line) for printing."""
+        return split_advice(self.advice)
 
 
 class PrescriptionMedicine(models.Model):

@@ -440,8 +440,11 @@
     removeOverlay();
   };
 
+  // Global: this replaces any page-level esc() (it is declared later), so it must
+  // also escape quotes — pages put esc() output inside value="..." attributes.
   function esc(str) {
-    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
   </script>
   {% endif %}

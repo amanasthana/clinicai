@@ -53,6 +53,22 @@
 
 /* Medicine cards — pill-based */
 .med-rows { display: flex; flex-direction: column; gap: 10px; }
+#medicines-table .med-row, .rx-med-section { scroll-margin-top: 80px; } /* clear the sticky top bar */
+@keyframes medNewFlash {
+  0%   { box-shadow: 0 0 0 3px rgba(37,99,235,0.45); border-color: #2563EB; background: #EFF6FF; }
+  100% { box-shadow: 0 0 0 0 rgba(37,99,235,0);   border-color: rgba(0,0,0,0.08); background: #F9FAFB; }
+}
+#medicines-table .med-row.med-new { animation: medNewFlash 1.6s ease-out; }
+.med-add-top-btn {
+  font-size: 13px; font-weight: 600; color: #2563EB; background: #EFF6FF;
+  border: 1px solid #BFDBFE; border-radius: 10px; padding: 0 14px; min-height: 36px;
+  cursor: pointer; white-space: nowrap; margin-right: auto;
+}
+.med-add-top-btn:hover { background: #DBEAFE; }
+@media (max-width: 640px) {
+  /* On phones the top button is the main one: full width, easy thumb target */
+  .med-add-top-btn { order: 3; width: 100%; min-height: 44px; font-size: 14px; }
+}
 .med-row {
   background: #F9FAFB;
   border: 1px solid rgba(0,0,0,0.08);
@@ -402,6 +418,77 @@
 .pv-dx { font-size: 12px; color: #2563EB; margin-top: 4px; font-weight: 500; }
 .pv-rx-link { font-size: 12px; color: #6B7280; text-decoration: none; display: inline-block; margin-top: 4px; }
 .pv-empty { text-align: center; color: #9CA3AF; font-size: 13px; padding: 12px 0; }
+.pv-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.pv-actions .pv-rx-link { margin-top: 0; }
+.pv-repeat-btn {
+  font-size: 12px; font-weight: 600; color: #0F766E; background: #F0FDFA;
+  border: 1px solid #99F6E4; border-radius: 8px; padding: 6px 12px;
+  min-height: 32px; cursor: pointer;
+}
+.pv-repeat-btn:hover { background: #CCFBF1; }
+
+#rx-output { scroll-margin-top: 72px; } /* clear the sticky top bar when scrolled into view */
+
+/* ── Advice points ── */
+.advice-list { display: flex; flex-direction: column; gap: 8px; }
+.advice-point { display: flex; align-items: flex-start; gap: 8px; }
+.advice-num {
+  flex-shrink: 0; width: 22px; height: 22px; margin-top: 9px; border-radius: 50%;
+  background: #DCFCE7; color: #166534; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.advice-input {
+  flex: 1; min-width: 0; resize: none; overflow: hidden;
+  font-size: 14px; line-height: 1.5; min-height: 40px;
+}
+.advice-del {
+  flex-shrink: 0; width: 36px; height: 40px; border: none; background: none;
+  color: #9CA3AF; font-size: 20px; line-height: 1; cursor: pointer; border-radius: 8px;
+}
+.advice-del:hover { color: #DC2626; background: #FEF2F2; }
+.advice-add-btn {
+  margin-top: 10px; font-size: 13px; font-weight: 600; color: #166534;
+  background: #F0FDF4; border: 1px dashed #86EFAC; border-radius: 10px;
+  padding: 0 14px; min-height: 40px; cursor: pointer;
+}
+.advice-add-btn:hover { background: #DCFCE7; }
+.advice-count { font-size: 11px; font-weight: 700; color: #166534; background: #DCFCE7; border-radius: 20px; padding: 1px 8px; }
+.advice-count:empty { display: none; }
+.advice-hint { font-size: 11px; color: #9CA3AF; margin-top: 6px; }
+@media (max-width: 640px) {
+  .advice-add-btn { width: 100%; min-height: 44px; font-size: 14px; }
+}
+
+/* ── Repeat last prescription card (Clone OPD) ── */
+.repeat-card {
+  display: flex; flex-direction: column; gap: 12px;
+  background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 16px;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.repeat-info { min-width: 0; }
+.repeat-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 600; color: #115E59;
+}
+.repeat-meta { font-size: 13px; color: #374151; margin-top: 4px; line-height: 1.5; overflow-wrap: anywhere; }
+.repeat-meds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.repeat-med, .repeat-more {
+  font-size: 12px; background: #fff; border: 1px solid #CCFBF1; color: #134E4A;
+  border-radius: 999px; padding: 3px 10px; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.repeat-med em { font-style: normal; color: #6B7280; }
+.repeat-more { color: #0F766E; border-style: dashed; }
+.repeat-btn {
+  width: 100%; min-height: 44px; font-weight: 600;
+  background: #0D9488; color: #fff; border: none;
+}
+.repeat-btn:hover { background: #0F766E; }
+.repeat-card.repeat-done { opacity: 0.6; }
+@media (min-width: 641px) {
+  .repeat-card { flex-direction: row; align-items: center; justify-content: space-between; }
+  .repeat-btn { width: auto; padding: 0 20px; flex-shrink: 0; }
+}
 
 /* ── Desktop layout (≥ 1024px) — 3-step horizontal stepper ── */
 @media (min-width: 1024px) {
@@ -685,6 +772,32 @@
       <!-- Main: notes form + AI sub-flow (diff/inv) -->
       <div class="step1-main">
 
+        {% if last_repeat_rx and not existing_rx %}
+        <!-- Repeat last prescription ("Clone OPD") — follow-up patients -->
+        <div class="repeat-card" id="repeat-card">
+          <div class="repeat-info">
+            <div class="repeat-title">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M16 16v-5h-5M5.1 13A6 6 0 0015.9 11M14.9 7A6 6 0 004.1 9"/></svg>
+              Follow-up? Repeat last prescription
+            </div>
+            <div class="repeat-meta">
+              {{ last_repeat_rx.date_label }}{% if last_repeat_rx.days_ago == 0 %} · today{% elif last_repeat_rx.days_ago == 1 %} · yesterday{% else %} · {{ last_repeat_rx.days_ago }} days ago{% endif %}{% if last_repeat_rx.prescription.diagnosis %} · <strong>{{ last_repeat_rx.prescription.diagnosis|truncatechars:60 }}</strong>{% endif %}
+            </div>
+            {% with meds=last_repeat_rx.prescription.medicines %}
+            {% if meds %}
+            <div class="repeat-meds">
+              {% for m in meds|slice:":3" %}<span class="repeat-med">{{ m.drug_name|truncatechars:28 }}{% if m.dosage %} <em>{{ m.dosage }}</em>{% endif %}</span>{% endfor %}
+              {% if meds|length > 3 %}<span class="repeat-more">+{{ meds|length|add:"-3" }} more</span>{% endif %}
+            </div>
+            {% endif %}
+            {% endwith %}
+          </div>
+          <button type="button" class="btn repeat-btn" onclick="repeatPrescription('{{ last_repeat_rx.visit_id }}')">
+            Repeat &amp; edit
+          </button>
+        </div>
+        {% endif %}
+
         <!-- Clinical Notes -->
         <div class="card" style="margin-bottom:16px;">
         <div style="font-size:15px; font-weight:600; margin-bottom:12px;">Clinical Notes</div>
@@ -795,12 +908,12 @@
           <div class="fav-pills">
             {% for fav in favorites %}
             <button type="button" class="fav-pill"
-              data-name="{{ fav.display_name|escapejs }}"
-              data-form="{{ fav.default_form|escapejs }}"
-              data-dosage="{{ fav.default_dosage|escapejs }}"
-              data-frequency="{{ fav.default_frequency|escapejs }}"
-              data-duration="{{ fav.default_duration|escapejs }}"
-              data-notes="{{ fav.default_notes|escapejs }}"
+              data-name="{{ fav.display_name }}"
+              data-form="{{ fav.default_form }}"
+              data-dosage="{{ fav.default_dosage }}"
+              data-frequency="{{ fav.default_frequency }}"
+              data-duration="{{ fav.default_duration }}"
+              data-notes="{{ fav.default_notes }}"
               onclick="addFavoriteMedicine(this)">
               + {{ fav.display_name }}
             </button>
@@ -927,9 +1040,15 @@
                     {% if pv.prescription.diagnosis %}
                     <div class="pv-dx">Dx: {{ pv.prescription.diagnosis|truncatechars:80 }}</div>
                     {% endif %}
-                    <a href="/rx/print/{{ pv.prescription.id }}/" class="pv-rx-link" onclick="event.stopPropagation()">
-                      View Rx →
-                    </a>
+                    <div class="pv-actions">
+                      <a href="/rx/print/{{ pv.prescription.id }}/" class="pv-rx-link" onclick="event.stopPropagation()">
+                        View Rx →
+                      </a>
+                      <button type="button" class="pv-repeat-btn" data-visit-id="{{ pv.id }}"
+                        onclick="event.stopPropagation(); repeatPrescription('{{ pv.id }}')">
+                        Repeat Rx
+                      </button>
+                    </div>
                   {% endif %}
                 </div>
               </div>
@@ -943,6 +1062,7 @@
 
     </div><!-- /step1-layout -->
   </div><!-- /step-panel-1 -->
+  {{ repeat_rx_list|json_script:"repeat-rx-data" }}
 
   <!-- ── Rx output: Step 2 (Prescription) + Step 3 (Patient Handout) ── -->
   <div id="rx-output" style="display:none;">
@@ -1006,6 +1126,9 @@
               <div style="font-size:13px; font-weight:700; color:#111827;">Medicines Prescribed</div>
               <span id="med-count-badge" style="font-size:12px; font-weight:700; color:#2563EB; background:#EFF6FF; border-radius:20px; padding:3px 12px;">0</span>
             </div>
+            <button type="button" id="med-add-top-btn" class="med-add-top-btn" onclick="addMedicineRow(null, {atTop: true})">
+              + Add Medicine
+            </button>
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
               <div id="med-page-indicator" style="display:none; font-size:12px; color:#9CA3AF; font-weight:500;"></div>
               <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#6B7280; cursor:pointer;">
@@ -1035,7 +1158,7 @@
                 Slide right to see more →
               </div>
             </div>
-            <button type="button" onclick="addMedicineRow()" class="btn btn-secondary btn-sm">
+            <button type="button" onclick="addMedicineRow(null, {atTop: true})" class="btn btn-secondary btn-sm">
               + Add Medicine
             </button>
           </div>
@@ -1064,11 +1187,16 @@
 
         <!-- Row 4: Advice — full width -->
         <div class="rx-advice-row">
-          <div style="font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px;">Advice</div>
-          <textarea id="edit-advice" class="input-field" rows="5"
-            placeholder="Advice and instructions..."
-            style="resize:vertical; width:100%;"
-            onfocus="setActiveTA(this)" data-voice-label="Advice"></textarea>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+            <div style="font-size:12px; font-weight:600; color:#6B7280; text-transform:uppercase; letter-spacing:.4px;">Advice</div>
+            <span id="advice-count" class="advice-count"></span>
+          </div>
+          <!-- One box per advice point; each prints as its own line -->
+          <div id="advice-list" class="advice-list"></div>
+          <button type="button" id="advice-add-btn" class="advice-add-btn" onclick="addAdvicePoint('', {focus: true})">
+            + Add Advice
+          </button>
+          <div class="advice-hint">Press Enter for the next advice. Each advice prints on its own line.</div>
         </div><!-- /rx-advice-row -->
 
         <!-- Desktop step 2 navigation -->
@@ -1107,7 +1235,7 @@
         </div>
 
         <div style="margin-bottom:20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <div style="font-size:12px; font-weight:500; color:#6B7280; white-space:nowrap;">VALID FOR</div>
+          <div style="font-size:12px; font-weight:500; color:#6B7280; white-space:nowrap;">OPD FEE VALID FOR</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;" id="validity-pills">
             <button type="button" class="rx-pill" data-days="5" onclick="selectValidity(this)">5 days</button>
             <button type="button" class="rx-pill" data-days="7" onclick="selectValidity(this)">7 days</button>
@@ -1203,6 +1331,7 @@ let _currentStep = 0;          // 0=notes, 1=differentials, 2=investigations, 3=
 let _desktopStep = 1;          // 1=notes, 2=prescription, 3=patient handout (desktop stepper only)
 let _medPage = 0;              // current carousel page (desktop only)
 let _isManualRx = false;       // true when doctor chose Write Prescription (no AI)
+let _clonedFrom = null;        // set when doctor repeats a past prescription (Clone OPD)
 
 function gotoDesktopStep(n) {
   if (window.innerWidth < 1024) return; // no-op on mobile
@@ -1347,7 +1476,7 @@ function resetToNotes() {
 
 // ── Quick Prescribe (existing flow) ─────────────────────────────
 async function runQuickPrescribe() {
-  _isManualRx = false;
+  _isManualRx = false; _clonedFrom = null;
   markActiveMode('quick-btn');
   const note = getNote();
   if (!note) { alert('Please enter clinical notes before generating.'); return; }
@@ -1389,7 +1518,7 @@ function generatePrescription() { runQuickPrescribe(); }
 
 // ── Step 1: Differential Diagnoses ──────────────────────────────
 async function runDifferentials() {
-  _isManualRx = false;
+  _isManualRx = false; _clonedFrom = null;
   markActiveMode('diff-btn');
   const note = getNote();
   if (!note) { alert('Please enter clinical notes before generating.'); return; }
@@ -1654,7 +1783,16 @@ function updateRxModeBanner() {
     return;
   }
   banner.style.display = '';
-  if (_isManualRx) {
+  if (_clonedFrom) {
+    banner.style.background = '#F0FDFA';
+    banner.style.border = '1px solid #99F6E4';
+    banner.style.color = '#115E59';
+    const ago = _clonedFrom.days_ago === 0 ? 'today'
+              : _clonedFrom.days_ago === 1 ? 'yesterday'
+              : _clonedFrom.days_ago + ' days ago';
+    banner.textContent = 'Repeated from the prescription of ' + _clonedFrom.date_label + ' (' + ago +
+      '). Check doses and durations, change anything that is different today, then save.';
+  } else if (_isManualRx) {
     banner.style.background = '#F0FDF4';
     banner.style.border = '1px solid #A7F3D0';
     banner.style.color = '#065F46';
@@ -1669,7 +1807,7 @@ function updateRxModeBanner() {
 
 // ── Write Prescription (manual mode — no AI) ───────────────────
 function runManualPrescription() {
-  _isManualRx = true;
+  _isManualRx = true; _clonedFrom = null;
   markActiveMode('manual-btn');
   showStep(0);
   document.getElementById('rx-output').style.display = 'block';
@@ -1683,11 +1821,209 @@ function runManualPrescription() {
   if (soapField) soapField.value = '';
 }
 
+// ── Advice points (each prints on its own line) ────────────────
+const _ADVICE_ABBR = /\b(?:tab|cap|syp|inj|dr|mr|mrs|ms|no|vs|approx|e\.g|i\.e|etc|hrs?|min|mg|ml)\.$/i;
+
+// Split advice text into points: by line; a single paragraph is split into sentences
+function splitAdvice(text) {
+  const lines = (text || '').split(/\r?\n/)
+    .map(l => l.replace(/^\s*(?:[-*\u2022\u25CF\u25E6]+|\d{1,2}[.)])\s*/, '').trim())
+    .filter(Boolean);
+  if (lines.length !== 1) return lines;
+  const parts = [];
+  let buf = '';
+  for (const piece of lines[0].split(/(?<=[.!?\u0964])\s+/)) {
+    buf = buf ? buf + ' ' + piece : piece;
+    if (!_ADVICE_ABBR.test(buf)) { parts.push(buf); buf = ''; }
+  }
+  if (buf) parts.push(buf);
+  return parts;
+}
+
+function _adviceInputs() {
+  return Array.from(document.querySelectorAll('#advice-list .advice-input'));
+}
+
+function _refreshAdvice() {
+  const inputs = _adviceInputs();
+  inputs.forEach((ta, i) => {
+    ta.closest('.advice-point').querySelector('.advice-num').textContent = i + 1;
+  });
+  const filled = inputs.filter(t => t.value.trim()).length;
+  const badge = document.getElementById('advice-count');
+  if (badge) badge.textContent = filled > 1 ? filled + ' points' : '';
+}
+
+function _autoGrow(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
+}
+
+function addAdvicePoint(text, opts) {
+  opts = opts || {};
+  const list = document.getElementById('advice-list');
+  // "+ Add Advice" while the last box is still empty just goes back to it
+  if (opts.focus && !text) {
+    const inputs = _adviceInputs();
+    const last = inputs[inputs.length - 1];
+    if (last && !last.value.trim()) { last.focus(); return last; }
+  }
+  const row = document.createElement('div');
+  row.className = 'advice-point';
+  row.innerHTML = `
+    <span class="advice-num"></span>
+    <textarea class="input-field advice-input" rows="1"
+      placeholder="e.g. Drink 8–10 glasses of water daily"
+      data-voice-label="Advice"></textarea>
+    <button type="button" class="advice-del" title="Remove this advice" aria-label="Remove this advice">×</button>`;
+  const ta = row.querySelector('textarea');
+  ta.value = text || '';
+  ta.addEventListener('focus', () => setActiveTA(ta));
+  ta.addEventListener('keydown', _adviceKeydown);
+  ta.addEventListener('input', _adviceInput);
+  row.querySelector('.advice-del').addEventListener('click', () => removeAdvicePoint(row));
+  if (opts.after && opts.after.parentElement === list) opts.after.after(row);
+  else list.appendChild(row);
+  _refreshAdvice();
+  requestAnimationFrame(() => _autoGrow(ta));
+  if (opts.focus) {
+    ta.focus({ preventScroll: true });
+    row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  return ta;
+}
+
+function removeAdvicePoint(row) {
+  const prev = row.previousElementSibling;
+  row.remove();
+  if (!_adviceInputs().length) addAdvicePoint('');   // always keep one box
+  _refreshAdvice();
+  const target = prev?.querySelector('.advice-input');
+  if (target) target.focus();
+}
+
+// Enter = next advice point; Backspace in an empty point = remove it
+function _adviceKeydown(e) {
+  const ta = e.target;
+  const row = ta.closest('.advice-point');
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    if (!ta.value.trim()) return;
+    const next = row.nextElementSibling?.querySelector('.advice-input');
+    if (next && !next.value.trim()) { next.focus(); return; }
+    addAdvicePoint('', { focus: true, after: row });
+  } else if (e.key === 'Backspace' && !ta.value && _adviceInputs().length > 1) {
+    e.preventDefault();
+    removeAdvicePoint(row);
+  }
+}
+
+// Phone keyboards and paste can put line breaks in: turn each line into its own point
+function _adviceInput(e) {
+  const ta = e.target;
+  if (/\n/.test(ta.value)) {
+    const parts = ta.value.split(/\r?\n/).map(x => x.trim());
+    ta.value = parts.shift() || '';
+    let row = ta.closest('.advice-point');
+    let last = ta;
+    parts.filter(Boolean).forEach(p => {
+      last = addAdvicePoint(p, { after: row });
+      row = last.closest('.advice-point');
+    });
+    if (parts.length && !parts[parts.length - 1]) {
+      last = addAdvicePoint('', { after: row });   // Enter at the end → fresh empty point
+    }
+    last.focus();
+    _autoGrow(ta);
+  }
+  _autoGrow(ta);
+  _refreshAdvice();
+}
+
+function setAdvicePoints(text) {
+  const list = document.getElementById('advice-list');
+  list.innerHTML = '';
+  const points = splitAdvice(text);
+  (points.length ? points : ['']).forEach(p => addAdvicePoint(p));
+}
+
+function getAdviceText() {
+  return _adviceInputs().map(t => t.value.trim()).filter(Boolean).join('\n');
+}
+
+// ── Repeat a past prescription (Clone OPD) — no AI ─────────────
+const REPEAT_RX = (() => {
+  try { return JSON.parse(document.getElementById('repeat-rx-data').textContent) || []; }
+  catch (e) { return []; }
+})();
+
+// Hide "Repeat Rx" on past visits whose prescription had no medicines or diagnosis
+document.addEventListener('DOMContentLoaded', () => {
+  const ids = new Set(REPEAT_RX.map(r => r.visit_id));
+  document.querySelectorAll('.pv-repeat-btn').forEach(b => {
+    if (!ids.has(b.dataset.visitId)) b.style.display = 'none';
+  });
+});
+
+function _rxOnScreenHasContent() {
+  if (document.getElementById('rx-card').style.display === 'none') return false;
+  const rx = readPrescription();
+  return !!(rx.diagnosis || rx.medicines.length);
+}
+
+// Fill a standing-history section (comorbidities etc.) only if the doctor left it empty
+function _fillSectionIfEmpty(name, value) {
+  const ta = document.getElementById('note-' + name);
+  if (!ta || !value || ta.value.trim()) return;
+  ta.value = value;
+  document.getElementById('sect-' + name).style.display = 'block';
+  const btn = document.getElementById('btn-' + name);
+  if (btn) btn.classList.add('hidden');
+}
+
+function repeatPrescription(visitId) {
+  const src = REPEAT_RX.find(r => r.visit_id === visitId);
+  if (!src) return;
+  if (_rxOnScreenHasContent() &&
+      !confirm('Replace the prescription on screen with the one from ' + src.date_label + '?')) {
+    return;
+  }
+  _isManualRx = true;   // no AI involved
+  _clonedFrom = src;
+  ['quick-btn', 'diff-btn', 'manual-btn'].forEach(id => {
+    document.getElementById(id)?.classList.remove('mode-active', 'mode-inactive');
+  });
+
+  _fillSectionIfEmpty('comorbid', src.comorbidities);
+  _fillSectionIfEmpty('history', src.past_history);
+  _fillSectionIfEmpty('allergies', src.drug_allergies);
+
+  showStep(0);
+  document.getElementById('rx-output').style.display = 'block';
+  document.getElementById('rx-error').style.display = 'none';
+  document.getElementById('limit-gate').style.display = 'none';
+  const editBanner = document.getElementById('rx-edit-banner');
+  if (editBanner) editBanner.style.display = 'none';
+
+  // Deep copy so edits on screen never touch the source data; SOAP note stays blank (today's visit)
+  renderPrescription(JSON.parse(JSON.stringify(src.prescription)));
+
+  const card = document.getElementById('repeat-card');
+  if (card) {
+    card.classList.add('repeat-done');
+    const btn = card.querySelector('.repeat-btn');
+    if (btn) btn.textContent = 'Repeated ✓';
+  }
+}
+
 // ── Render prescription ────────────────────────────────────────
 function renderPrescription(rx) {
   document.getElementById('edit-soap-note').value = rx.soap_note || '';
+  // Repeated Rx has no SOAP note for today — keep the empty box collapsed so medicines show first
+  const soapDetails = document.getElementById('edit-soap-note').closest('details');
+  if (soapDetails) soapDetails.open = !_clonedFrom || !!rx.soap_note;
   document.getElementById('edit-diagnosis').value = rx.diagnosis || '';
-  document.getElementById('edit-advice').value = rx.advice || '';
+  setAdvicePoints(rx.advice || '');
   document.getElementById('edit-summary-en').value = rx.patient_summary_en || '';
   document.getElementById('edit-summary-hi').value = rx.patient_summary_hi || '';
   document.getElementById('edit-followup-days').value = rx.follow_up_days || '';
@@ -1891,8 +2227,23 @@ function isInjection(name) {
   return /^\s*(inj|injection)/i.test(name || '');
 }
 
-function addMedicineRow(m) {
+// opts.atTop   — doctor tapped "+ Add Medicine": new card goes first (top on phone, left on laptop)
+// opts.reveal  — added singly (e.g. a favourite): make sure the new card is visible
+function addMedicineRow(m, opts) {
   m = m || {};
+  opts = opts || {};
+
+  // Tapping "+ Add Medicine" again while the top card is still blank just takes you back to it
+  if (opts.atTop && !m.drug_name) {
+    const first = document.querySelector('#medicines-table .med-row');
+    const firstInput = first?.querySelector('.med-drug');
+    if (firstInput && !firstInput.value.trim()) {
+      _medPage = 0;
+      updateMedCarousel();
+      _focusNewMedicine(first);
+      return;
+    }
+  }
   const dosage    = m.dosage    || '';
   const frequency = matchFreq(m.frequency) || m.frequency || '';
   const duration  = matchDur(m.duration)   || m.duration  || '';
@@ -1959,15 +2310,36 @@ function addMedicineRow(m) {
     </div>
   `;
 
-  // Always append so medicines stay in the order the doctor writes them.
-  // Scroll the new blank row into view so the doctor doesn't have to scroll down.
-  container.appendChild(div);
-  if (!m?.drug_name) {
+  if (opts.atTop) {
+    // New medicine first — the printed prescription follows the order on screen
+    container.insertBefore(div, container.firstChild);
     _medPage = 0;
-    div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    // AI / repeated / saved prescriptions keep their original order
+    container.appendChild(div);
+    if (opts.reveal) {
+      _medPage = Math.ceil(container.querySelectorAll('.med-row').length / 2) - 1;
+    }
   }
   renumberMedicines();
   updateMedCarousel();
+  if (opts.atTop || opts.reveal) _focusNewMedicine(div, { typeName: !m.drug_name });
+}
+
+// Bring a just-added medicine card into view, flash it, and (if blank) put the cursor in the name box
+function _focusNewMedicine(row, o) {
+  o = o || { typeName: true };
+  row.classList.remove('med-new');
+  void row.offsetWidth;                // restart the flash animation
+  row.classList.add('med-new');
+  setTimeout(() => row.classList.remove('med-new'), 1600);
+  const input = row.querySelector('.med-drug');
+  if (o.typeName && input) {
+    input.focus({ preventScroll: true });
+  }
+  // A new top card sits right under the "Medicines Prescribed" header — show both
+  const target = (row === row.parentElement.firstElementChild && row.closest('.rx-med-section')) || row;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function updateRouteVisibility(input) {
@@ -2124,7 +2496,7 @@ function readPrescription() {
     soap_note:          document.getElementById('edit-soap-note').value.trim(),
     diagnosis:          document.getElementById('edit-diagnosis').value.trim(),
     medicines,
-    advice:             document.getElementById('edit-advice').value.trim(),
+    advice:             getAdviceText(),
     patient_summary_en: document.getElementById('edit-summary-en').value.trim(),
     patient_summary_hi: document.getElementById('edit-summary-hi').value.trim(),
     follow_up_days:     parseInt(document.getElementById('edit-followup-days').value) || null,
@@ -2280,8 +2652,7 @@ function addFavoriteMedicine(btn) {
   // Ensure rx-output and rx-card are visible
   document.getElementById('rx-output').style.display = 'block';
   document.getElementById('rx-card').style.display = 'block';
-  addMedicineRow(m);
-  document.getElementById('rx-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  addMedicineRow(m, { reveal: true });
 }
 
 // ── Remarks toggle ─────────────────────────────────────────────

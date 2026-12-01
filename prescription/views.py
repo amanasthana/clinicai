@@ -75,6 +75,56 @@ def doctor_queue_view(request):
     })
 
 
+def _repeatable_prescriptions(past_visits):
+    """
+    Past prescriptions the doctor can repeat ("Clone OPD") into today's visit.
+
+    Copies what usually carries over for a follow-up (medicines, diagnosis,
+    advice, investigations, standing history, follow-up interval) and leaves
+    out what belongs to that day only (complaint, examination, SOAP note, dates).
+    """
+    items = []
+    for pv in past_visits:
+        rx = getattr(pv, 'prescription', None)
+        if rx is None:
+            continue
+        medicines = [
+            {
+                'drug_name': m.drug_name,
+                'dosage': m.dosage,
+                'frequency': m.frequency,
+                'duration': m.duration,
+                'route': m.route,
+                'notes': m.notes,
+            }
+            for m in rx.medicines.all()
+        ]
+        if not medicines and not rx.diagnosis:
+            continue
+        follow_up_days = None
+        if rx.follow_up_date and rx.follow_up_date > pv.visit_date:
+            follow_up_days = (rx.follow_up_date - pv.visit_date).days
+        items.append({
+            'visit_id': str(pv.id),
+            'date_label': pv.visit_date.strftime('%-d %b %Y'),
+            'days_ago': (timezone.now().date() - pv.visit_date).days,
+            'prescription': {
+                'diagnosis': rx.diagnosis,
+                'advice': rx.advice,
+                'patient_summary_en': rx.patient_summary_en,
+                'patient_summary_hi': rx.patient_summary_hi,
+                'investigations_text': rx.investigations_text,
+                'follow_up_days': follow_up_days,
+                'validity_days': rx.validity_days,
+                'medicines': medicines,
+            },
+            'comorbidities': rx.comorbidities,
+            'past_history': rx.past_history,
+            'drug_allergies': rx.drug_allergies,
+        })
+    return items
+
+
 @require_permission('can_prescribe')
 def consult_view(request, visit_id):
     """
@@ -89,11 +139,13 @@ def consult_view(request, visit_id):
     existing_rx = getattr(visit, 'prescription', None)
 
     # Past visits for context (last 5, excluding current)
-    past_visits = (
+    past_visits = list(
         patient.visits.exclude(id=visit.id)
-        .order_by('-visit_date')[:5]
+        .order_by('-visit_date', '-created_at')[:5]
         .select_related('prescription')
+        .prefetch_related('prescription__medicines')
     )
+    repeat_rx_list = _repeatable_prescriptions(past_visits)
 
     doctor = request.user.staff_profile
     favorites = DoctorFavorite.objects.filter(doctor=doctor).select_related('medicine')
@@ -139,6 +191,8 @@ def consult_view(request, visit_id):
         'existing_rx': existing_rx,
         'existing_rx_json': existing_rx_json,
         'past_visits': past_visits,
+        'repeat_rx_list': repeat_rx_list,
+        'last_repeat_rx': repeat_rx_list[0] if repeat_rx_list else None,
         'doctor': doctor,
         'favorites': favorites,
         'show_rx_remarks': doctor.show_rx_remarks,
